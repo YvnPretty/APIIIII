@@ -1,5 +1,7 @@
-const BASE = '/api/productos';
+const origin = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+export const BASE = origin + '/api/productos';
 async function request(path = '', { method = 'GET', body, signal } = {}) {
+  if (import.meta.env.VITE_PAGES === 'true' && !origin) throw new Error('Falta configurar la URL del backend (VITE_API_URL).');
   const response = await fetch(`${BASE}${path}`, {
     method, signal, ...(body === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
   });

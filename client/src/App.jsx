@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { api } from './api.js';
+import { api, BASE } from './api.js';
 const VACIO = { nombre: '', categoria: '', precio: '', stock: '' };
 const moneda = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' });
 
@@ -69,6 +69,6 @@ export default function App() {
     <article className="panel inventory"><div className="section-head"><div><p className="eyebrow">03 / GET · DELETE</p><h2>Productos</h2></div><label className="search">Buscar<input type="search" placeholder="Nombre o categoría" value={busqueda} onChange={e => setBusqueda(e.target.value)} /></label></div>
     <div className="table-wrap"><table><thead><tr><th>Producto</th><th>Precio</th><th>Stock</th><th>Acciones</th></tr></thead><tbody>{filtrados.map(p => <tr key={p.id}><td><b>{p.nombre}</b><small>{p.categoria}</small></td><td>{moneda.format(p.precio)}</td><td><span className="stock">{p.stock}</span></td><td><div className="actions"><button disabled={bloqueado || !!confirmar} onClick={() => editar(p)}>Editar</button><button className="danger" disabled={bloqueado || !!confirmar} onClick={() => {setError('');setConfirmar(p);}}>Eliminar</button></div></td></tr>)}</tbody></table>{!filtrados.length && <p className="empty">{cargando ? 'Consultando API…' : busqueda ? 'No hay coincidencias.' : 'Aún no hay productos. Registra el primero.'}</p>}</div></article></section>
     {confirmar && <section className="panel confirmation" aria-label="Confirmar eliminación"><div><h2>¿Eliminar {confirmar.nombre}?</h2><p>Esta operación elimina el registro del servidor de forma permanente.</p></div><div className="actions"><button disabled={ocupado} className="secondary" onClick={() => setConfirmar(null)}>Cancelar</button><button disabled={ocupado} className="danger solid" onClick={eliminar}>Confirmar eliminación</button></div></section>}
-    <footer><div><span>ÚLTIMA OPERACIÓN EXITOSA O CONSULTA SOLICITADA</span><code>{ultimo}</code></div><a href="/api/productos" target="_blank" rel="noreferrer">Ver JSON de la API ↗</a></footer>
+    <footer><div><span>ÚLTIMA OPERACIÓN EXITOSA O CONSULTA SOLICITADA</span><code>{ultimo}</code></div><a href={BASE} target="_blank" rel="noreferrer">Ver JSON de la API ↗</a></footer>
   </main>;
 }

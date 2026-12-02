@@ -53,3 +53,9 @@ npm start
 ```
 
 La compilación local se sirve en http://localhost:3000. Las pruebas usan almacenamiento temporal. Proyecto educativo local, sin autenticación ni base de datos multiusuario: no exponer a Internet sin controles de seguridad adicionales.
+
+## GitHub Pages
+
+En Settings → Pages selecciona GitHub Actions como fuente. El workflow `.github/workflows/pages.yml` instala dependencias, ejecuta pruebas y publica React con base `/APIIIII/`.
+
+Para habilitar el CRUD en línea, despliega Express en un host Node.js con `HOST=0.0.0.0` y `FRONTEND_ORIGIN=https://yvnpretty.github.io`. En GitHub Settings → Secrets and variables → Actions → Variables agrega `VITE_API_URL` con la URL HTTPS del backend (sin /api), y vuelve a ejecutar el workflow. Sin esta variable la página muestra un aviso de configuración. La API sigue siendo propia; Pages no ejecuta Express. Un backend público sin autenticación permite cambios por terceros; usar únicamente datos de demostración. El almacenamiento local requiere un volumen persistente en producción.
