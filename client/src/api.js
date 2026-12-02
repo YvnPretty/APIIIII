@@ -1,4 +1,4 @@
-const origin = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+const origin = (import.meta.env.VITE_API_URL || (import.meta.env.VITE_PAGES === 'true' ? 'https://api-propia-yvnpretty.onrender.com' : '')).replace(/\/$/, '');
 export const BASE = origin + '/api/productos';
 async function request(path = '', { method = 'GET', body, signal } = {}) {
   if (import.meta.env.VITE_PAGES === 'true' && !origin) throw new Error('Falta configurar la URL del backend (VITE_API_URL).');
