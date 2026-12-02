@@ -23,7 +23,7 @@ jobs:
       - run: npm run build
         env:
           VITE_PAGES: 'true'
-          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_API_URL: ${{ vars.VITE_API_URL || 'https://api-propia-yvnpretty.onrender.com' }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

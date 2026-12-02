@@ -59,3 +59,11 @@ La compilación local se sirve en http://localhost:3000. Las pruebas usan almace
 En Settings → Pages selecciona GitHub Actions como fuente. El workflow `.github/workflows/pages.yml` instala dependencias, ejecuta pruebas y publica React con base `/APIIIII/`.
 
 Para habilitar el CRUD en línea, despliega Express en un host Node.js con `HOST=0.0.0.0` y `FRONTEND_ORIGIN=https://yvnpretty.github.io`. En GitHub Settings → Secrets and variables → Actions → Variables agrega `VITE_API_URL` con la URL HTTPS del backend (sin /api), y vuelve a ejecutar el workflow. Sin esta variable la página muestra un aviso de configuración. La API sigue siendo propia; Pages no ejecuta Express. Un backend público sin autenticación permite cambios por terceros; usar únicamente datos de demostración. El almacenamiento local requiere un volumen persistente en producción.
+
+## Despliegue en Render
+
+- Aplicación: https://api-propia-yvnpretty.onrender.com
+- API: https://api-propia-yvnpretty.onrender.com/api/productos
+- Salud: https://api-propia-yvnpretty.onrender.com/api/salud
+
+El workflow de Pages usa esta URL por defecto; VITE_API_URL puede sustituirla. En Render Free el sistema de archivos es efímero: los cambios de inventario pueden perderse al reiniciar o desplegar. Usar únicamente datos de prueba; la API no tiene autenticación.
