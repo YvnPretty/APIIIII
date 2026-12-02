@@ -1,5 +1,8 @@
 # API Propia | Gestión de inventario
 
+**Alumno:** Meza Corella César  
+**Profesor:** Diego Alberto Bollas (Yakumo Prof)
+
 ## Despliegue
 
 [![Abrir aplicación](https://img.shields.io/badge/Render-Abrir%20aplicaci%C3%B3n-46E3B7?style=for-the-badge&logo=render)](https://api-propia-yvnpretty.onrender.com/)
