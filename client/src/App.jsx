@@ -32,6 +32,36 @@ export default function App() {
     return () => controller.abort();
   }, [cargar]);
 
+  // Refresca cambios de otros clientes (incluida la terminal ESP8266).
+  // No interrumpe edición, confirmación ni mutaciones en curso.
+  useEffect(() => {
+    if (ocupado || cargando || editando || confirmar) return;
+    let controller = null;
+    const sincronizar = async () => {
+      if (controller || document.visibilityState !== 'visible') return;
+      const actual = new AbortController();
+      controller = actual;
+      try {
+        const datos = await api.listar(actual.signal);
+        if (!actual.signal.aborted) {
+          setProductos(datos);
+          setConectado(true);
+        }
+      } catch {
+        if (!actual.signal.aborted) setConectado(false);
+      } finally {
+        if (controller === actual) controller = null;
+      }
+    };
+    const timer = setInterval(sincronizar, 10000);
+    document.addEventListener('visibilitychange', sincronizar);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', sincronizar);
+      controller?.abort();
+    };
+  }, [ocupado, cargando, editando, confirmar]);
+
   const filtrados = useMemo(() => productos.filter(p => (p.nombre + ' ' + p.categoria).toLowerCase().includes(busqueda.toLowerCase())), [productos, busqueda]);
   const unidades = productos.reduce((total, p) => total + p.stock, 0);
   const valor = productos.reduce((total, p) => total + p.stock * p.precio, 0);
@@ -62,7 +92,7 @@ export default function App() {
   const bloqueado = ocupado || cargando;
   return <main className="shell">
     <header className="header"><div className="brand"><div className="logo">AP</div><div><b>API PROPIA</b><small>Laboratorio de desarrollo web</small></div></div><div className={'status ' + (conectado ? 'online' : '')}><span/> {cargando ? 'Conectando' : conectado ? 'API conectada' : 'API no disponible'}</div></header>
-    <section className="hero"><div><p className="eyebrow">FULL STACK / CRUD</p><h1>Gestión de inventario</h1><p>Registra y administra productos mediante tu propia API REST.</p></div><button className="secondary" disabled={bloqueado || !!confirmar} onClick={() => { setUltimo('GET /api/productos'); cargar(); }}>Actualizar datos</button></section>
+    <section className="hero"><div><p className="eyebrow">FULL STACK / CRUD</p><h1>Gestión de inventario</h1><p>Registra y administra productos mediante tu propia API REST. Compatible con la terminal NEXUS ESP8266; sincronización automática cada 10 segundos fuera de la edición.</p></div><button className="secondary" disabled={bloqueado || !!confirmar} onClick={() => { setUltimo('GET /api/productos'); cargar(); }}>Actualizar datos</button></section>
     <section className="stats"><article><span>Productos registrados</span><strong>{productos.length}</strong></article><article><span>Unidades en inventario</span><strong>{unidades}</strong></article><article><span>Valor total · MXN</span><strong>{moneda.format(valor)}</strong></article></section>
     <div aria-live="polite">{error && <p className="notice error" role="alert">{error}</p>}{mensaje && <p className="notice success">{mensaje}</p>}</div>
     <section className="workspace"><article className="panel"><p className="eyebrow">{editando ? '02 / PUT' : '01 / POST'}</p><h2>{editando ? 'Editar producto' : 'Nuevo producto'}</h2><form onSubmit={guardar}><fieldset disabled={bloqueado || !!confirmar}><label>Nombre<input name="nombre" value={form.nombre} onChange={cambiar} placeholder="Ej. Teclado mecánico" maxLength={100} required /></label><label>Categoría<input name="categoria" value={form.categoria} onChange={cambiar} placeholder="Ej. Electrónica" maxLength={60} required /></label><div className="two"><label>Precio (MXN)<input name="precio" type="number" min="0" step="0.01" required value={form.precio} onChange={cambiar} placeholder="0.00" /></label><label>Stock<input name="stock" type="number" min="0" step="1" required value={form.stock} onChange={cambiar} placeholder="0" /></label></div><button className="primary" type="submit">{ocupado ? 'Procesando…' : editando ? 'Guardar cambios' : 'Registrar producto'}</button>{editando && <button className="secondary" type="button" onClick={limpiar}>Cancelar edición</button>}</fieldset></form></article>
