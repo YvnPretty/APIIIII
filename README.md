@@ -39,3 +39,7 @@ selecciona la red temporal `MUSICA-TFT` con la clave de la pantalla y abre `192.
 - Para enlaces directos HTTPS de audio, la web utiliza el elemento HTML Audio. Los ejemplos «Carefree» y «Cipher» son grabaciones de Kevin MacLeod disponibles en [Incompetech](https://incompetech.com/music/royalty-free/music.html), con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - La biblioteca publica el estado de reproducción a la API solo cuando el reproductor confirma la acción. La TFT no distingue el proveedor: muestra los metadatos y el estado.
 - Si YouTube bloquea el inicio automático, pulsa el botón en el video. Si restringe el inserto en tu región o contexto, sigue el enlace «Abrir en YouTube».
+
+La selección de video inicial incluye Natanael Cano, Peso Pluma con Junior H,
+Bad Bunny, Drake y Anuel AA a través de sus videos oficiales insertados. No se
+almacenan copias de audio o video de YouTube ni se reproducen en el ESP32.

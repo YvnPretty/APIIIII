@@ -43,6 +43,14 @@ export default function App() {
     return ()=>control.abort();
   },[]);
 
+  useEffect(()=>{
+    if(!pista?.videoId)return;
+    const token=requestAnimationFrame(()=>document.querySelector('#video-oficial')?.scrollIntoView({
+      block:'nearest',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'
+    }));
+    return ()=>cancelAnimationFrame(token);
+  },[pista?.videoId]);
+
   function sincronizar(pistaId,estado){
     setTft('Sincronizando…');
     cola.current=cola.current.then(()=>api('/reproduccion','PUT',{pistaId,estado}))
@@ -122,7 +130,7 @@ export default function App() {
     <section className="hero"><div><p className="sobre">AUDIO / CRUD / ESP32</p><h1>Tu biblioteca.<br/>Tu reproductor.</h1><p className="bajada">Organiza tus pistas y escúchalas desde el navegador. La TFT recibe solo el estado de reproducción.</p></div><div className={'vinilo'+(suena?' gira':'')} aria-hidden="true"><span>AP</span></div></section>
     <section className="player" aria-label="Reproductor"><div className="info"><span className="sobre">{suena?'REPRODUCIENDO':'REPRODUCTOR'}</span><b>{pista?.titulo??'Elige una pista'}</b><small>{pista?.artista??'Tu biblioteca está lista'}</small></div><div className="playbox"><div className="keys"><button type="button" aria-label="Anterior" disabled={!pistas.length} onClick={()=>mover(-1)}>⏮</button><button className="play" type="button" onClick={alternar} disabled={!pistas.length}>{suena?'Pausar':'Reproducir'}</button><button type="button" aria-label="Siguiente" disabled={!pistas.length} onClick={()=>mover(1)}>⏭</button></div>{pista?.proveedor==='youtube'?<p className="video-hint">Usa la barra del video para adelantar.</p>:<label className="seek"><span>{fmt(progreso)}</span><input aria-label="Posición de reproducción" type="range" min="0" max={duracion||1} step=".05" value={Math.min(progreso,duracion||1)} disabled={!duracion} onChange={e=>{audio.current.currentTime=+e.target.value;setProgreso(+e.target.value);}}/><span>{fmt(duracion)}</span></label>}</div><div className="indicador"><span>TFT</span><small>{tft}</small></div></section>
     <audio ref={audio} preload="metadata" onLoadedMetadata={e=>setDuracion(e.currentTarget.duration)} onTimeUpdate={e=>setProgreso(e.currentTarget.currentTime)} onPlaying={()=>{if(formato.current!=='audio')return;enCambio.current=false;setSuena(true);if(activa.current)sincronizar(activa.current,'reproduciendo');}} onPause={e=>{if(formato.current==='audio'&&!enCambio.current&&!e.currentTarget.ended&&activa.current){setSuena(false);sincronizar(activa.current,'pausado');}}} onEnded={()=>{if(formato.current==='audio')fin();}}/>
-    {pista?.proveedor==='youtube'&&<section className="video-panel" aria-label="Reproductor oficial de YouTube">
+    {pista?.proveedor==='youtube'&&<section id="video-oficial" className="video-panel" aria-label="Reproductor oficial de YouTube">
       <div className="video-top"><b>Reproductor oficial de YouTube</b><a href={pista.audioUrl} target="_blank" rel="noreferrer">Abrir en YouTube ↗</a></div>
       <VideoYouTube key={pista.videoId} videoId={pista.videoId} titulo={pista.titulo} receptor={video}
         listo={()=>setVideoAviso('')} autoplayBloqueado={()=>setVideoAviso('Pulsa reproducir dentro del video.')}

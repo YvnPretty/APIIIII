@@ -121,7 +121,7 @@ void pintar(const String& titulo,const String& artista,const String& genero,cons
   escribir(12,222,"Audio en navegador / TFT: estado",GREY);
 }
 void setup() {
-  Serial.begin(115200);tft.init();tft.setRotation(1);
+  Serial.begin(115200);Serial.println("ESTUDIO_SONORO_TFT");tft.init();tft.setRotation(1);
   aviso("ESTUDIO SONORO","Conectando a WiFi...");
   WiFi.mode(WIFI_STA);WiFi.setAutoReconnect(true);
   WiFiManager wm;wm.setConfigPortalTimeout(150);wm.setConnectTimeout(15);
@@ -145,7 +145,7 @@ void loop(){
     const String artista=d["pista"]["artista"]|"Desde tu navegador";
     const String genero=d["pista"]["genero"]|"";
     const String dato=st+"|"+titulo+"|"+artista+"|"+genero;
-    if(dato!=ultimo||atrasado){pintar(titulo,artista,genero,st);ultimo=dato;}
+    if(dato!=ultimo||atrasado){pintar(titulo,artista,genero,st);ultimo=dato;Serial.println(String("TFT_ESTADO ")+st+" | "+titulo);}
     atrasado=false;
   }else if(!atrasado){
     tft.fillRect(0,211,320,29,BG);

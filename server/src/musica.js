@@ -21,6 +21,16 @@ const reales = [
   { id:'yt-a-moment', titulo:'A Moment Apart', artista:'ODESZA', genero:'Electrónica',
     proveedor:'youtube', videoId:'xarC5jAiO7w', audioUrl:'https://www.youtube.com/watch?v=xarC5jAiO7w' },
 ];
+const artistas = [
+  ['nc-amor-tumbado','Amor Tumbado','Natanael Cano','Corridos tumbados','xh9ymx2bPjA'],
+  ['pp-jh-lady-gaga','Lady Gaga','Peso Pluma, Junior H y Gabito Ballesteros','Corridos tumbados','3Wnso2A4PZE'],
+  ['pp-jh-bipolar','Bipolar','Peso Pluma, Junior H y Jasiel Nuñez','Corridos tumbados','xjkeSrj-u-A'],
+  ['bb-titi','Tití Me Preguntó','Bad Bunny','Reguetón','Cr8K88UcO0s'],
+  ['drake-gods-plan','God’s Plan','Drake','Hip hop','xpVfcZ0ZcFM'],
+  ['anuel-aa-ella','Ella Quiere Beber','Anuel AA','Reguetón','BTtBmo5EbEk'],
+].map(([id,titulo,artista,genero,videoId])=>({
+  id,titulo,artista,genero,videoId,proveedor:'youtube',audioUrl:'https://www.youtube.com/watch?v='+videoId,
+}));
 const audioRutas = new Set(demos.map(p => p.audioUrl));
 function validar(body) {
   const {titulo, artista, genero, audioUrl} = body ?? {};
@@ -84,6 +94,13 @@ export function reproducirMusica(archivo) {
     const ids=new Set(pistas.map(p=>p.id));
     guardar([...reales.filter(p=>!urls.has(p.audioUrl)&&!ids.has(p.id)),...pistas]);
     writeFileSync(marca,'1');
+  }
+  const marcaArtistas=archivo+'.artistas-v1';
+  if(!existsSync(marcaArtistas)){
+    const urls=new Set(pistas.map(p=>p.audioUrl));
+    const ids=new Set(pistas.map(p=>p.id));
+    guardar([...artistas.filter(p=>!urls.has(p.audioUrl)&&!ids.has(p.id)),...pistas]);
+    writeFileSync(marcaArtistas,'1');
   }
   router.get('/pistas',(_q,r)=>r.json(pistas));
   router.get('/pistas/:id',(q,r)=>{

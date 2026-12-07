@@ -14,7 +14,10 @@ test('CRUD de pistas, estado TFT y audio con rangos', async t => {
   const get=(p,opts)=>fetch(base+p,opts);
   const json=async p=>(await get(p)).json();
   const write=(p,method,body)=>get(p,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-  assert.equal((await json('/pistas')).length,6);
+  const catalogo=await json('/pistas');
+  assert.equal(catalogo.length,12);
+  assert.ok(catalogo.some(p=>p.videoId==='3Wnso2A4PZE'&&p.artista.includes('Junior H')));
+  assert.ok(catalogo.some(p=>p.videoId==='xpVfcZ0ZcFM'&&p.proveedor==='youtube'));
   const pruebaYT={titulo:'Video',artista:'Autor',genero:'Pop',audioUrl:'https://youtu.be/IKmPci5VXz0?t=5'};
   const altaYT=await write('/pistas','POST',pruebaYT);
   assert.equal(altaYT.status,201);
