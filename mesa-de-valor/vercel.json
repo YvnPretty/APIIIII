@@ -12,6 +12,10 @@
     {
       "source": "/api/:path*",
       "destination": "/api/mesa.php?dest=:path*"
+    },
+    {
+      "source": "/:pagina(login|clientes|checkout|expedientes)",
+      "destination": "/index.html"
     }
   ],
   "headers": [

@@ -71,7 +71,9 @@ El almacén local sigue disponible para desarrollo.
 
 ## Organización del código
 
-- `src/componentes/`: una vista o sección por archivo.
+- `src/App.jsx`: `BrowserRouter`, `Routes` y `Route` organizan las páginas.
+- `src/context/` comparte la sesión con `useContext`; `src/routes/` separa el acceso público del privado.
+- `src/pages/` conecta las pantallas con la sesión y `src/componentes/` contiene el contenido de cada pantalla. PHP valida cada petición protegida.
 - `src/useMesa.js`: `useState` y `useEffect` para sesión, registros y avisos.
 - `src/api.js`: `fetch`, promesas y promesas (`.then()` y `.catch()`) para consumir la API.
 - `api/mesa.php`: entrada de la API. `server/` separa sesión, clientes, operaciones y persistencia.

@@ -29,18 +29,24 @@ header {
 
 .brand {
   text-decoration:none;
+  text-decoration:none;
   font-size:1.1rem;
   font-weight:850;
   white-space:nowrap;
 }
 
-nav button {
+nav a {
+  text-decoration:none;
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:.63rem .9rem;
+  font-size:.89rem;
   background:transparent;
   border-color:transparent;
   color:var(--muted);
 }
 
-nav button.current {
+nav a.current {
   border-color:#455d53;
   background:#233a32;
   color:var(--accent);

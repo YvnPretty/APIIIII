@@ -1,3 +1,5 @@
+import { Link, NavLink } from 'react-router-dom';
+
 export function Campo({label, children}) {
   return <label className="campo">
     <span>{label}</span>
@@ -12,21 +14,22 @@ export function Avisos({error, mensaje}) {
   </div>;
 }
 
-export function Encabezado({usuario, tab, cambiar, salir}) {
+export function Encabezado({ usuario, cambiar, salir }) {
   const enlaces = [
-    ['inicio', 'Resumen'], ['clientes', 'Clientes'],
-    ['checkout', 'Nueva operación'], ['expedientes', 'Expedientes'],
+    ['/', 'Resumen'], ['/clientes', 'Clientes'],
+    ['/checkout', 'Nueva operación'], ['/expedientes', 'Expedientes'],
   ];
 
   return <header>
-    <button className="brand" onClick={() => cambiar('inicio')}>
+    <Link className="brand" to="/" onClick={cambiar}>
       <span>◆</span> Mesa de Valor
-    </button>
+    </Link>
     <nav aria-label="Principal">
-      {enlaces.map(([id, nombre]) => (
-        <button key={id} className={tab === id ? 'current' : ''} onClick={() => cambiar(id)}>
+      {enlaces.map(([ruta, nombre]) => (
+        <NavLink key={ruta} to={ruta} end onClick={cambiar}
+          className={({ isActive }) => isActive ? 'current' : undefined}>
           {nombre}
-        </button>
+        </NavLink>
       ))}
     </nav>
     <div className="account"><small>{usuario}</small><button onClick={salir}>Salir</button></div>

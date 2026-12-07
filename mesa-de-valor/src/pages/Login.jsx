@@ -1,7 +1,9 @@
-import {useState} from 'react';
-import {Avisos, Campo} from './Comunes.jsx';
+import { useContext, useState } from 'react';
+import { Contexto } from '../context/Contexto.jsx';
+import { Avisos, Campo } from '../componentes/Comunes.jsx';
 
-export default function Login({entrar, ocupado, error}) {
+function Login() {
+  const { entrar, ocupado, error } = useContext(Contexto);
   const [datos, setDatos] = useState({usuario: '', clave: ''});
   const cambiar = event => setDatos({...datos, [event.target.name]: event.target.value});
 
@@ -37,3 +39,5 @@ export default function Login({entrar, ocupado, error}) {
     </section>
   </main>;
 }
+
+export default Login;
