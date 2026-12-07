@@ -58,7 +58,6 @@ function solicitudBlob(string $url,string $metodo,array $cabeceras,?string $cuer
     if ($cuerpo!==null) curl_setopt($c,CURLOPT_POSTFIELDS,$cuerpo);
     $raw=curl_exec($c);
     $status=(int)curl_getinfo($c,CURLINFO_HTTP_CODE);
-    curl_close($c);
     if ($raw===false) throw new RuntimeException('No se alcanzó el almacenamiento privado.');
     return [$status,$out,$raw];
 }

@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+ini_set("display_errors", "0");
 
 foreach (['almacen','http','sesion','clientes','operaciones'] as $modulo) {
     require_once dirname(__DIR__).'/server/'.$modulo.'.php';
