@@ -1,13 +1,15 @@
 # Mesa de Valor
 
-Proyecto de casa de empeños académico. Sesión de operador, CRUD de clientes y revisión de operaciones. **No inicia con datos precargados ni usa mocks**: React llama a Express vía HTTP y las altas quedan en `data/mesa.json`. El historial se calcula contando las operaciones de cada cliente en ese archivo. El operador toma la decisión; no hay consultas de Buró, puntajes automáticos, pagos ni desembolsos.
+[Ficha académica](../README.md) · [Documentación técnica y demostración](docs/documentacion.md)
+
+Proyecto de casa de empeños académico. Sesión de operador, CRUD de clientes y revisión de operaciones. **No inicia con datos precargados ni usa mocks**: React llama a Express vía HTTP y las altas quedan en el almacenamiento del backend: `data/mesa.json` en local o Vercel Blob privado en producción. El historial se calcula contando las operaciones registradas por cliente. El operador toma la decisión; no hay consultas de Buró, puntajes automáticos, pagos ni desembolsos.
 
 ## Ejecutar en tu computadora
 
 Requiere Node.js 22.12 o posterior. El servidor escucha solo en loopback.
 
 ```sh
-npm install
+npm ci
 npm test
 npm run build
 export DEMO_USUARIO=operador
@@ -16,7 +18,7 @@ export DEMO_CLAVE
 npm start
 ```
 
-Abre http://localhost:3022 e inicia sesión. Define `PORT` si el puerto está en uso y `DEMO_DB` si quieres otro archivo de datos. No publiques este prototipo ni ingreses documentos de identidad o datos bancarios.
+Abre http://localhost:3022 e inicia sesión. Define `PORT` si el puerto está en uso y `DEMO_DB` si quieres otro archivo de datos. El despliegue es académico; no ingreses documentos de identidad ni datos bancarios.
 
 ## Cómo demostrar la conexión
 

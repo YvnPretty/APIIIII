@@ -1,8 +1,16 @@
 # Mesa de Valor
 
-Proyecto académico de casa de empeños: acceso de operador, CRUD de clientes y revisión de compra, empeño y crédito.
+**Institución:** Tecnológico Nacional de México · Instituto Tecnológico de Milpa Alta II (ITMA II)  
+**Materia:** Aplicaciones Web Frontend  
+**Alumno:** Meza Corella César  
+**Docente:** Diego Alberto Bollas (*Yakumo Prof*)
+
+Mesa de Valor es un proyecto académico de casa de empeños. Un operador inicia sesión, registra clientes y tramita propuestas de compra, empeño o crédito. El sistema registra la decisión del operador; no consulta Buró ni mueve dinero.
+
+## Proyecto
 
 - [Abrir aplicación en Vercel](https://mesa-de-valor-yvnpretty.vercel.app/)
-- [Código y guía de ejecución](mesa-de-valor/README.md)
+- [Documentación técnica y demostración](mesa-de-valor/docs/documentacion.md)
+- [Código, instalación y pruebas](mesa-de-valor/README.md)
 
-El frontend usa React y Vite. La API usa Express y guarda los registros en almacenamiento privado.
+**Demostración del CRUD:** registra un cliente desde React y observa `POST /api/clientes → 201` en la pestaña **Red** del navegador. Recarga la aplicación: `GET /api/clientes → 200` devuelve el mismo registro desde el almacenamiento privado.
