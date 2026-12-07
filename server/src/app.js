@@ -1,4 +1,5 @@
 import express from 'express';
+import { galeria } from './galeria.js';
 import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -18,7 +19,7 @@ function validar(body) {
   return { nombre: nombre.trim(), categoria: categoria.trim(), precio, stock };
 }
 
-export function createApp(file = defaultFile) {
+export function createApp(file = defaultFile, { traerFotos } = {}) {
   mkdirSync(dirname(file), { recursive: true });
   if (!existsSync(file)) writeFileSync(file, '[]\n');
   let productos = JSON.parse(readFileSync(file, 'utf8'));
@@ -45,6 +46,12 @@ export function createApp(file = defaultFile) {
   app.use(express.json({ limit: '32kb' }));
   const router = express.Router();
   router.get('/salud', (_, res) => res.json({ estado: 'ok', api: 'API Propia' }));
+  router.get('/resumen', (_, res) => res.json({
+    totalProductos: productos.length,
+    unidades: productos.reduce((total, p) => total + p.stock, 0),
+    productos: productos.slice(-6).reverse().map(({ nombre, stock }) => ({ nombre, stock })),
+  }));
+  router.use('/galeria', galeria(traerFotos));
   router.get('/productos', (_, res) => res.json(productos));
   router.get('/productos/:id', (req, res) => {
     const producto = productos.find(p => p.id === req.params.id);
@@ -73,6 +80,7 @@ export function createApp(file = defaultFile) {
   });
   router.use((_, res) => res.status(404).json({ error: 'Endpoint no encontrado' }));
   app.use('/api', router);
+  app.get('/galeria-campus', (_, res) => res.sendFile(fileURLToPath(new URL('../views/galeria.html', import.meta.url))));
   const dist = fileURLToPath(new URL('../../client/dist/', import.meta.url));
   if (existsSync(dist)) app.use(express.static(dist));
   app.use((err, req, res, next) => {

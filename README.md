@@ -67,3 +67,25 @@ D0 necesita pull-up de 10 kΩ a 3V3 si el módulo no lo incorpora. No mantener C
 **Controles:** girar para navegar, PSH para seleccionar o añadir un carácter, BAK para regresar o borrar el último carácter, CON para aceptar el campo y confirmar operaciones. Crear y actualizar requieren nombre, categoría, precio y stock. El borrado y las escrituras requieren confirmación explícita.
 
 **Limitaciones:** firmware pendiente de compilación y prueba física; la API actual no tiene autenticación, por lo que es un prototipo y no debe manejar inventario sensible. El almacenamiento JSON de Render puede perderse si el servicio no usa disco persistente. No se reintentan escrituras automáticamente.
+
+## Visor ESP32 TFT · Inventario y galería del campus
+
+La TFT alterna entre el inventario existente y fotografías oficiales del TecNM, Campus Milpa Alta II. No se duplican ni se reasignan productos. El visor consulta el resumen cada 10 s cuando hay red.
+
+- `GET /api/resumen`: totales y hasta seis productos recientes, para que el ESP32 no descargue el inventario completo.
+- `GET /api/galeria`: catálogo de fotos con enlace al original y ruta optimizada.
+- `GET /api/galeria/:id/tft.jpg`: JPEG de 320 × 180, adaptado sin recortar.
+- `GET /galeria-campus`: vista web de la galería. Fuente: [fototeca oficial](https://milpaalta2.tecnm.mx/fototeca/). La API obtiene las fotos de esa fuente; no incorpora sus archivos originales al repositorio.
+
+**Firmware:** `firmware/InventarioCampusTFT/InventarioCampusTFT.ino`. Arduino IDE: ESP32 Dev Module, partición Huge APP, bibliotecas LovyanGFX, ArduinoJson 7 y WiFiManager. Usa la TFT paralela ILI9341 del montaje OrbitTouch (320 × 240 horizontal); no es el mapeo de una TFT SPI ni de una ILI9486 480 × 320.
+
+| Señal TFT | GPIO |
+| --- | --- |
+| D0, D1, D2, D3 | 13, 14, 16, 17 |
+| D4, D5, D6, D7 | 18, 19, 21, 22 |
+| WR, RD, RS/DC | 23, 25, 26 |
+| CS, RESET | 27, 32 |
+
+Sin red guardada, la pantalla muestra una clave temporal para el punto de acceso `ITMAII-SETUP`. En esa red abre `192.168.4.1` y configura tu Wi-Fi de 2.4 GHz. No hay contraseña de tu red en el sketch. Serial 115200: `i` inventario, `g` galería, `a` alternar, `r` refrescar. El touch no se usa en este build: el panel resistivo del OrbitTouch usa ADC2 del ESP32 clásico, que entra en conflicto con Wi-Fi.
+
+Al cargar este sketch reemplazas el firmware existente de esa placa. No se necesita cargarlo para probar los endpoints desde un navegador.
