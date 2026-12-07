@@ -78,6 +78,8 @@ function flujo(): never {
     $clave=getenv('DEMO_CLAVE') ?: '';
     if (!txt($usuario,64,3)||!txt($clave,120,12)) throw new RuntimeException('Configura las credenciales.');
     $prev=$_COOKIE[nombreCookie()]??'';
+    $auth=$_SERVER['HTTP_AUTHORIZATION']??'';
+    if(is_string($auth)&&preg_match('/^Bearer ([A-Za-z0-9.\-_]+)$/D',$auth,$authMatch))$prev=$authMatch[1];
     if (!is_string($prev)) $prev='';
     $ahora=ms();
     if ($path==='/api/auth/login'&&$method==='POST'){
@@ -94,7 +96,11 @@ function flujo(): never {
         if ($prev!=='') unset($s[firma($prev)]);
         $s[firma($t)]=$exp;
         $db['sesiones']=$s;
-        persistir($db,$tag);cookie($t,intdiv($exp,1000));responder(200,['usuario'=>$usuario]);
+        persistir($db,$tag);
+        cookie($t,intdiv($exp,1000));
+        $respuesta=['usuario'=>$usuario];
+        if(enNube()&&($_SERVER['HTTP_X_MESA_SESION']??'')==='navegador')$respuesta['tokenSesion']=$t;
+        responder(200,$respuesta);
     }
     if (!preg_match('/^([0-9]{13})-[0-9a-f]{48}\.[A-Za-z0-9_-]{43}$/D',$prev,$m)||((int)$m[1])<=$ahora) errorApi(401,'Inicia sesión para continuar.');
     [$data,$mac]=explode('.',$prev);

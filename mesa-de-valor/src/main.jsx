@@ -11,11 +11,22 @@ const nuevoCliente={nombre:'',alias:''};
 const nuevaOp={clienteId:'',tipo:'EMPENO',articulo:'',condicion:'BUENO',avaluo:'',monto:'',nota:''};
 const nuevoDictamen={resultado:'APROBADA',motivo:''};
 function centavos(v){return Math.round(Number(v)*100);}
+const SESION='mesa:sesion';
 async function api(path,method='GET',body){
- const r=await fetch('/api'+path,{method,credentials:'same-origin',...(body!==undefined?{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});
- if(r.status===204)return null;
+ const headers={};
+ const token=sessionStorage.getItem(SESION);
+ if(token)headers.Authorization='Bearer '+token;
+ if(path==='/auth/login')headers['X-Mesa-Sesion']='navegador';
+ if(body!==undefined)headers['Content-Type']='application/json';
+ const r=await fetch('/api'+path,{method,credentials:'same-origin',headers,...(body!==undefined?{body:JSON.stringify(body)}:{})});
+ if(r.status===204){if(path==='/auth/logout')sessionStorage.removeItem(SESION);return null;}
  const j=await r.json();
- if(!r.ok){const e=Error(j.error);e.status=r.status;throw e;}return j;
+ if(!r.ok){
+   if(r.status===401)sessionStorage.removeItem(SESION);
+   const e=Error(j.error);e.status=r.status;throw e;
+ }
+ if(path==='/auth/login'&&j.tokenSesion)sessionStorage.setItem(SESION,j.tokenSesion);
+ return j;
 }
 function Campo({label,children}){return <label className="campo"><span>{label}</span>{children}</label>}
 function App(){

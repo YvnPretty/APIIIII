@@ -11,7 +11,7 @@
 
 ## 1. Objetivo y alcance
 
-Construir una API REST propia y consumirla desde React para gestionar clientes y expedientes de una casa de empeños. El proyecto aplica formularios controlados, manejo de estado, peticiones HTTP, persistencia, sesiones y validaciones de servidor.
+Construir una API REST propia y consumirla desde React para gestionar clientes y expedientes de una casa de empeños. El proyecto aplica JavaScript moderno, formularios controlados, hooks de React, peticiones HTTP, persistencia, sesiones y validaciones de servidor.
 
 - **Clientes:** registrar, buscar en el directorio, consultar, editar y eliminar cuando no tienen expedientes.
 - **Compra:** capturar artículo, condición, avalúo y propuesta de compra. No genera un préstamo.
@@ -41,7 +41,7 @@ Respuesta HTTP y actualización de la interfaz
 
 ## 3. Contrato de la API
 
-Las solicitudes con cuerpo usan `Content-Type: application/json`. El login devuelve una cookie HTTP-only y el navegador la envía en las solicitudes del mismo sitio. Las rutas de datos requieren sesión; no se publican las credenciales en GitHub.
+Las solicitudes con cuerpo usan `Content-Type: application/json`. El login local usa una cookie HTTP-only. En Vercel, cuando el frontend solicita sesión para navegador, PHP también devuelve un token firmado que React guarda solo en la pestaña (`sessionStorage`) y envía como `Authorization: Bearer`. El servidor comprueba su vigencia y lo revoca al cerrar sesión. Las rutas de datos requieren sesión; no se publican las credenciales en GitHub.
 
 | Método y ruta | Acción | Respuesta correcta |
 | --- | --- | --- |
