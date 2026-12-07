@@ -49,6 +49,6 @@ export default function App() {
       {tab === 'expedientes' && <Expedientes operaciones={mesa.operaciones} inicial={enRevision}
         guardar={mesa.guardarDecision} ocupado={mesa.ocupado} />}
     </main>
-    <footer>Simulación sin operaciones financieras reales · React, Vite y PHP</footer>
+    <footer>React, Vite y PHP</footer>
   </div>;
 }
