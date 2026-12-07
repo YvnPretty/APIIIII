@@ -89,3 +89,7 @@ La TFT alterna entre el inventario existente y fotografías oficiales del TecNM,
 Sin red guardada, la pantalla muestra una clave temporal para el punto de acceso `ITMAII-SETUP`. En esa red abre `192.168.4.1` y configura tu Wi-Fi de 2.4 GHz. No hay contraseña de tu red en el sketch. Serial 115200: `i` inventario, `g` galería, `a` alternar, `r` refrescar. El touch no se usa en este build: el panel resistivo del OrbitTouch usa ADC2 del ESP32 clásico, que entra en conflicto con Wi-Fi.
 
 Al cargar este sketch reemplazas el firmware existente de esa placa. No se necesita cargarlo para probar los endpoints desde un navegador.
+
+## Mesa de Valor
+
+La aplicación académica de compra, empeño y revisión de crédito está en [`mesa-de-valor/`](mesa-de-valor/README.md), con frontend React, API Express y configuración de Vercel.
