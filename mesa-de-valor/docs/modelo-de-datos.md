@@ -4,7 +4,7 @@
 
 ## Almacenamiento que usa el proyecto
 
-El backend guarda **un documento JSON**, no tablas SQL ni una colección de MongoDB. En Vercel el documento se guarda en **Vercel Blob privado**; en local se guarda en `data/mesa.json`, o en `data/demo.json` cuando usas `npm run demo`. React no lee esos archivos directamente: los consulta y modifica mediante la API de Express.
+El backend guarda **un documento JSON**, no tablas SQL ni una colección de MongoDB. En Vercel el documento se guarda en **Vercel Blob privado**; en local se guarda en `data/mesa.json`, o en `data/demo.json` cuando usas `npm run demo`. React no lee esos archivos directamente: los consulta y modifica mediante la API de PHP.
 
 El documento tiene esta estructura inicial, sin clientes ni expedientes precargados:
 
@@ -40,7 +40,7 @@ erDiagram
     }
 ```
 
-Un **cliente** puede tener cero o muchas **operaciones**. Cada operación conserva el ID de un solo cliente en `clienteId`. Las marcas PK, FK y UK muestran el papel lógico de los campos; las reglas de integridad las aplica Express, no un motor relacional.
+Un **cliente** puede tener cero o muchas **operaciones**. Cada operación conserva el ID de un solo cliente en `clienteId`. Las marcas PK, FK y UK muestran el papel lógico de los campos; las reglas de integridad las aplica PHP, no un motor relacional.
 
 ## Campos principales
 

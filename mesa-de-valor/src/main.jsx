@@ -125,7 +125,7 @@ function App(){
    {o.estado==='EN_REVISION'&&decidiendo===o.id&&<form onSubmit={e=>dictaminar(e,o)}><Campo label="Decisión de revisión"><select value={decision.resultado} onChange={e=>setDecision({...decision,resultado:e.target.value})}><option value="APROBADA">Aprobar propuesta</option><option value="RECHAZADA">Rechazar propuesta</option></select></Campo>
    <Campo label="Motivo"><textarea required minLength="5" maxLength="240" value={decision.motivo} onChange={e=>setDecision({...decision,motivo:e.target.value})}/></Campo><button className="primary" disabled={ocupado}>Guardar decisión</button></form>}
   </article>)}</div></>}
- </main><footer>Simulación sin operaciones financieras reales · React, Vite y Express</footer></div>;
+ </main><footer>Simulación sin operaciones financieras reales · React, Vite y PHP</footer></div>;
 }
 createRoot(document.getElementById('root')).render(<App/>);
 

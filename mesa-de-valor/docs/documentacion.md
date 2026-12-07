@@ -25,7 +25,7 @@ La base de la demostración inicia sin registros precargados. Los registros se c
 ```text
 Formulario en React (useState)
         ↓ fetch con JSON
-API REST de Express en Vercel (sesión y validaciones)
+API REST de PHP en Vercel (sesión y validaciones)
         ↓
 Almacenamiento privado (Vercel Blob)
         ↓
@@ -35,9 +35,9 @@ Respuesta HTTP y actualización de la interfaz
 | Parte | Responsabilidad y archivos |
 | --- | --- |
 | Frontend | React con JavaScript y Vite. `useState` administra formularios, filtros y selección. `useEffect` consulta la sesión y carga los datos. [Código](../src/main.jsx) |
-| API | Express procesa peticiones, valida datos y aplica el flujo de revisión. [Rutas](../server/app.js) |
-| Entrada de Vercel | La función recibe las rutas `/api/*` mediante la configuración de Vercel. [Función](../api/mesa.js) · [Configuración](../vercel.json) |
-| Persistencia | JSON privado en Vercel Blob; archivo local en desarrollo. La versión del archivo evita sobrescribir cambios simultáneos. [Nube](../server/blob.js) · [Local](../server/almacen.js) |
+| API | PHP procesa peticiones, valida datos y aplica el flujo de revisión. [Rutas](../api/mesa.php) |
+| Entrada de Vercel | La función recibe las rutas `/api/*` mediante la configuración de Vercel. [Función](../api/mesa.php) · [Configuración](../vercel.json) |
+| Persistencia | JSON privado en Vercel Blob; archivo local en desarrollo. La versión del archivo evita sobrescribir cambios simultáneos. [Adaptador local y Vercel Blob](../server/almacen.php) |
 
 ## 3. Contrato de la API
 
@@ -99,6 +99,6 @@ Para la decisión envía `{"resultado":"APROBADA","motivo":"Artículo revisado y
 
 ## 5. Pruebas y conclusión
 
-La [suite automatizada](../test/mesa.test.js) comprueba el acceso, el CRUD de clientes, los tres tipos de operación, las validaciones y la persistencia. Ejecuta `npm test` dentro de `mesa-de-valor/`.
+La [suite automatizada](../test/php-smoke.py) comprueba el acceso, el CRUD de clientes, los tres tipos de operación, las validaciones y la persistencia. Ejecuta `npm ci`, `npm run build` y `npm test` dentro de `mesa-de-valor/` (PHP y Python 3 para las pruebas).
 
 La interfaz administra el formulario y presenta resultados; el servidor decide qué datos son válidos y guarda cada cambio. Esa separación permite comprobar el flujo HTTP y que el estado de la aplicación se conserva al cerrar o recargar el navegador.

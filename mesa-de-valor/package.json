@@ -8,14 +8,12 @@
   },
   "scripts": {
     "build": "vite build",
-    "test": "node --test test/*.test.js",
-    "start": "node server/start.js",
+    "test": "sh test/php-smoke.sh",
+    "start": "sh server/arrancar.sh",
     "predemo": "npm run build",
-    "demo": "node server/demo.js"
+    "demo": "sh server/arrancar.sh demo"
   },
   "dependencies": {
-    "@vercel/blob": "^2.9.0",
-    "express": "^5.1.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },
