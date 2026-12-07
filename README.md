@@ -15,3 +15,5 @@ Mesa de Valor es un proyecto académico de casa de empeños. Un operador inicia 
 - [Modelo de datos](mesa-de-valor/docs/modelo-de-datos.md)
 
 **Demostración del CRUD:** registra un cliente desde React y observa `POST /api/clientes → 201` en la pestaña **Red** del navegador. Recarga la aplicación: `GET /api/clientes → 200` devuelve el mismo registro desde el almacenamiento privado.
+
+El código escrito a mano se organiza en módulos de hasta 100 líneas por archivo. `package-lock.json` lo genera npm.

@@ -34,14 +34,14 @@ Respuesta HTTP y actualización de la interfaz
 
 | Parte | Responsabilidad y archivos |
 | --- | --- |
-| Frontend | React con JavaScript y Vite. `useState` administra formularios, filtros y selección. `useEffect` consulta la sesión y carga los datos. [Código](../src/main.jsx) |
-| API | PHP procesa peticiones, valida datos y aplica el flujo de revisión. [Rutas](../api/mesa.php) |
+| Frontend | React con JavaScript y Vite. `useState` administra formularios, filtros y selección. `useEffect` consulta la sesión y carga los datos. [Estado y efectos](../src/useMesa.js) · [Cliente HTTP](../src/api.js) |
+| API | PHP valida y aplica el flujo de revisión. [Entrada](../api/mesa.php) · [Clientes](../server/clientes.php) · [Operaciones](../server/operaciones.php) · [Sesión](../server/sesion.php) |
 | Entrada de Vercel | La función recibe las rutas `/api/*` mediante la configuración de Vercel. [Función](../api/mesa.php) · [Configuración](../vercel.json) |
 | Persistencia | JSON privado en Vercel Blob; archivo local en desarrollo. La versión del archivo evita sobrescribir cambios simultáneos. [Adaptador local y Vercel Blob](../server/almacen.php) |
 
 ## 3. Contrato de la API
 
-Las solicitudes con cuerpo usan `Content-Type: application/json`. El login local usa una cookie HTTP-only. En Vercel, cuando el frontend solicita sesión para navegador, PHP también devuelve un token firmado que React guarda solo en la pestaña (`sessionStorage`) y envía como `Authorization: Bearer`. El servidor comprueba su vigencia y lo revoca al cerrar sesión. Las rutas de datos requieren sesión; no se publican las credenciales en GitHub.
+Las solicitudes con cuerpo usan `Content-Type: application/json`. El login local usa una cookie HTTP-only. En Vercel, PHP también devuelve un token firmado que React guarda solo en la pestaña (`sessionStorage`) y envía como `Authorization: Bearer`. El servidor comprueba su vigencia y lo revoca al cerrar sesión. Las rutas de datos requieren sesión; no se publican las credenciales en GitHub.
 
 | Método y ruta | Acción | Respuesta correcta |
 | --- | --- | --- |

@@ -1,0 +1,69 @@
+.fila,.enc,dl div {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.6rem;
+  flex-wrap:wrap;
+}
+
+.fila {
+  padding:.7rem 0;
+  border-bottom:1px solid var(--line);
+}
+
+.fila small {
+  display:block;
+  margin-top:.2rem;
+}
+
+dl div {
+  border-bottom:1px solid var(--line);
+  padding:.5rem 0;
+}
+
+dd {
+  margin:0;
+}
+
+.filtro {
+  max-width:240px;
+  margin-bottom:1rem;
+}
+
+.expedientes {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));
+}
+
+.chip {
+  padding:.35rem .6rem;
+  border:1px solid #696344;
+  border-radius:99px;
+  color:#fff2b8;
+  background:#3a3324;
+  font-size:.77rem;
+}
+
+.chip.APROBADA {
+  border-color:#6f8a55;
+  color:var(--accent);
+  background:#273727;
+}
+
+.chip.RECHAZADA {
+  color:var(--error);
+  border-color:#734751;
+  background:#38282c;
+}
+
+.motivo {
+  font-size:.87rem;
+  line-height:1.45;
+}
+
+footer {
+  border-top:1px solid var(--line);
+  color:var(--muted);
+  padding:1rem;
+  text-align:center;
+  font-size:.77rem;
+}

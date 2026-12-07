@@ -1,0 +1,93 @@
+.loginbox {
+  max-width:420px;
+  width:100%;
+  justify-self:end;
+}
+
+.eyebrow {
+  color:var(--accent);
+  text-transform:uppercase;
+  font:700 .75rem ui-monospace,monospace;
+  letter-spacing:.14em;
+  line-height:1.45;
+  margin:0 0 .65rem;
+}
+
+.ticker {
+  margin-top:2rem;
+  color:var(--accent);
+  letter-spacing:.11em;
+  font:700 .9rem ui-monospace,monospace;
+}
+
+.ticker span {
+  color:var(--muted);
+  font-size:.72rem;
+}
+
+h1 {
+  font-size:clamp(2.4rem,6.5vw,5.3rem);
+  letter-spacing:-.077em;
+  line-height:.99;
+  margin:.16em 0 .37em;
+}
+
+.intro h1 {
+  font-size:clamp(3.9rem,9.8vw,7rem);
+}
+
+h1 span,.brand span {
+  color:var(--accent);
+}
+
+h2 {
+  font-size:1.5rem;
+  margin:0 0 .65rem;
+  letter-spacing:-.04em;
+}
+
+.muted,.intro p:not(.eyebrow),.portada p,.tiny,small,dd {
+  color:var(--muted);
+}
+
+.tiny {
+  font-size:.79rem;
+  line-height:1.5;
+}
+
+.campo {
+  display:block;
+  margin:.7rem 0;
+  font-size:.88rem;
+}
+
+.campo span {
+  display:block;
+  margin-bottom:.3rem;
+  color:var(--muted);
+  font-weight:650;
+}
+
+.campo input,.campo select,.campo textarea {
+  display:block;
+  width:100%;
+  min-width:0;
+  min-height:42px;
+  background:#0d171d;
+  border:1px solid #40525a;
+  border-radius:8px;
+  color:var(--text);
+  padding:.58rem .64rem;
+}
+
+.campo textarea {
+  min-height:65px;
+  resize:vertical;
+}
+
+.botones,.account,nav {
+  display:flex;
+  gap:.45rem;
+  align-items:center;
+  flex-wrap:wrap;
+}

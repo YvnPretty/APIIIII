@@ -68,3 +68,11 @@ No hay base precargada ni se copian registros locales. No se almacenan
 credenciales en GitHub: define `DEMO_USUARIO`, `DEMO_CLAVE` y
 `MESA_SESSION_SECRET` como variables del proyecto y conecta el almacén privado. También se usan `MESA_STORAGE=blob` y `MESA_STORE_ID` para apuntar al almacén existente. Vercel inyecta el token de acceso como variable privada.
 El almacén local sigue disponible para desarrollo.
+
+## Organización del código
+
+- `src/componentes/`: una vista o sección por archivo.
+- `src/useMesa.js`: `useState` y `useEffect` para sesión, registros y avisos.
+- `src/api.js`: `fetch`, promesas y `async/await` para consumir la API.
+- `api/mesa.php`: entrada de la API. `server/` separa sesión, clientes, operaciones y persistencia.
+- `npm test` verifica la API y comprueba que ningún archivo de código escrito a mano supere 100 líneas.

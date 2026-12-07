@@ -1,0 +1,13 @@
+@media (max-width: 720px) {
+  .login, .dos {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .loginbox { justify-self: start; }
+  .login { min-height: auto; }
+  .metricas { grid-template-columns: repeat(3, 1fr); }
+  .trio { grid-template-columns: 1fr; }
+  .content { padding-top: 1.3rem; }
+  .account small { display: none; }
+}

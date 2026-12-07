@@ -1,0 +1,94 @@
+.avisos:empty {
+  display:none;
+}
+
+.err,.ok {
+  border:1px solid #574344;
+  border-radius:8px;
+  padding:.65rem .8rem;
+  color:var(--error);
+  background:#312329;
+}
+
+.ok {
+  color:var(--accent);
+  border-color:#364735;
+  background:#202e23;
+}
+
+header {
+  display:flex;
+  justify-content:space-between;
+  gap:.9rem;
+  align-items:center;
+  flex-wrap:wrap;
+  border-bottom:1px solid var(--line);
+  padding:.9rem clamp(1rem,3vw,3rem);
+  background:#101b22dd;
+}
+
+.brand {
+  text-decoration:none;
+  font-size:1.1rem;
+  font-weight:850;
+  white-space:nowrap;
+}
+
+nav button {
+  background:transparent;
+  border-color:transparent;
+  color:var(--muted);
+}
+
+nav button.current {
+  border-color:#455d53;
+  background:#233a32;
+  color:var(--accent);
+}
+
+.portada {
+  padding:1.5rem 0 2rem;
+}
+
+.portada p {
+  max-width:56ch;
+  line-height:1.5;
+}
+
+.metricas,.trio,.dos,.expedientes {
+  display:grid;
+  gap:1rem;
+}
+
+.metricas,.trio {
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  margin:0 0 1rem;
+}
+
+.metricas strong {
+  display:block;
+  font-size:2.2rem;
+  color:var(--accent);
+}
+
+.tarjeta,.detalle {
+  text-align:left;
+}
+
+.tarjeta span {
+  font-size:1.15rem;
+}
+
+.tarjeta small,.tarjeta b {
+  display:block;
+  margin-top:.55rem;
+  line-height:1.37;
+}
+
+.tarjeta b {
+  color:var(--accent);
+}
+
+.dos {
+  grid-template-columns:1fr 1.28fr;
+}
