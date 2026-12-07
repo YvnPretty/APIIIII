@@ -1,4 +1,4 @@
-# Documentación · Mesa de Valor
+# Documentación · Mesa de Valor | Proyecto React + API
 
 | Ficha académica | |
 | --- | --- |
@@ -11,7 +11,7 @@
 
 ## 1. Objetivo y alcance
 
-Construir una API REST propia y consumirla desde React para gestionar clientes y expedientes de una casa de empeños. El proyecto aplica JavaScript moderno, formularios controlados, hooks de React, peticiones HTTP, persistencia, sesiones y validaciones de servidor.
+Construir una API REST y consumirla desde React para gestionar clientes y expedientes de una casa de empeños. El proyecto aplica JavaScript moderno, formularios controlados, hooks de React, peticiones HTTP, persistencia, sesiones y validaciones de servidor.
 
 - **Clientes:** registrar, buscar en el directorio, consultar, editar y eliminar cuando no tienen expedientes.
 - **Compra:** capturar artículo, condición, avalúo y propuesta de compra. No genera un préstamo.

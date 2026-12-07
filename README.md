@@ -1,4 +1,4 @@
-# Mesa de Valor
+# Mesa de Valor | Proyecto React + API
 
 **Institución:** Tecnológico Nacional de México · Instituto Tecnológico de Milpa Alta II (ITMA II)  
 **Materia:** Aplicaciones Web Frontend  

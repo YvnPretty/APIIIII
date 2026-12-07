@@ -1,4 +1,4 @@
-# Mesa de Valor
+# Mesa de Valor | Proyecto React + API
 
 [Ficha académica](../README.md) · [Documentación técnica y demostración](docs/documentacion.md) · [Modelo de datos](docs/modelo-de-datos.md)
 
