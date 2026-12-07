@@ -11,7 +11,7 @@ const texto=(x,max,min=1)=>typeof x==='string'&&x.trim().length>=min&&x.trim().l
 const dinero=x=>Number.isSafeInteger(x)&&x>=100&&x<=10_000_000;
 const hora=()=>new Date().toISOString();
 
-export function createApp({ archivo=process.env.DEMO_DB??fileURLToPath(new URL('../data/mesa.json',import.meta.url)), usuario, clave, almacen, secretoSesion, seguro=false }={}){
+export function createApp({ archivo=process.env.DEMO_DB??fileURLToPath(new URL('../data/mesa.json',import.meta.url)), usuario, clave, almacen, secretoSesion, seguro=false, nombreCookie='mesa' }={}){
   if(!texto(usuario,64,3)||!claveOk(clave))throw Error('Configura DEMO_USUARIO y DEMO_CLAVE.');
   if(seguro&&(!secretoSesion||secretoSesion.length<32))throw Error('Configura MESA_SESSION_SECRET antes de publicar.');
   const guardarEn=almacen??archivoLocal(archivo);
@@ -31,7 +31,7 @@ export function createApp({ archivo=process.env.DEMO_DB??fileURLToPath(new URL('
     }
     n();
   });
-  function token(q){return (q.headers.cookie??'').split(';').map(v=>v.trim()).find(v=>v.startsWith('mesa='))?.slice(5);}
+  function token(q){const prefijo=nombreCookie+'=';return (q.headers.cookie??'').split(';').map(v=>v.trim()).find(v=>v.startsWith(prefijo))?.slice(prefijo.length);}
   const ttl=4*60*60*1000;
   const opciones={httpOnly:true,sameSite:'strict',secure:seguro,path:'/',maxAge:ttl};
   const fail=(r,s,error)=>r.status(s).json({error});
@@ -52,7 +52,7 @@ export function createApp({ archivo=process.env.DEMO_DB??fileURLToPath(new URL('
     if(token(q))delete sesiones[sign(token(q))];
     sesiones[sign(t)]=ahora+ttl;
     await guardarEn.guardar({...snap.db,sesiones},snap.etag);
-    r.cookie('mesa',t,opciones).json({usuario});
+    r.cookie(nombreCookie,t,opciones).json({usuario});
   });
   api.use(async(q,r,n)=>{
     const t=token(q)??'';
@@ -70,7 +70,7 @@ export function createApp({ archivo=process.env.DEMO_DB??fileURLToPath(new URL('
     const sesiones={...(q.estado.db.sesiones??{})};
     delete sesiones[sign(token(q))];
     await guardarEn.guardar({...q.estado.db,sesiones},q.estado.etag);
-    r.clearCookie('mesa',{...opciones,maxAge:undefined}).sendStatus(204);
+    r.clearCookie(nombreCookie,{...opciones,maxAge:undefined}).sendStatus(204);
   });
   const guardar=(q,proximo)=>guardarEn.guardar(proximo,q.estado.etag);
   function verCliente(c,db){

@@ -7,7 +7,7 @@
 | Alumno | Meza Corella César |
 | Docente | Diego Alberto Bollas (Yakumo Prof) |
 
-[Aplicación desplegada en Vercel](https://mesa-de-valor-yvnpretty.vercel.app/) · [Instalación local y pruebas](../README.md) · [Portada del repositorio](../../README.md)
+[Aplicación desplegada en Vercel](https://mesa-de-valor-yvnpretty.vercel.app/) · [Instalación local y pruebas](../README.md) · [Modelo de datos](modelo-de-datos.md) · [Portada del repositorio](../../README.md)
 
 ## 1. Objetivo y alcance
 
@@ -90,7 +90,7 @@ Para la decisión envía `{"resultado":"APROBADA","motivo":"Artículo revisado y
 
 ## 4. Guion para demostrar frontend, backend y persistencia
 
-1. Entra a la aplicación y abre **DevTools → Red**. Filtra solicitudes por `/api/`.
+1. Entra a la aplicación y abre **DevTools → Red**. Para la prueba local puedes usar la [cuenta de demostración](../README.md#usuario-de-prueba-local). Filtra solicitudes por `/api/`.
 2. Registra un cliente y muestra el cuerpo JSON de `POST /api/clientes` y el código `201`.
 3. Recarga. Muestra `GET /api/clientes → 200` devolviendo el mismo ID: los datos no se guardaron solamente en el estado de React.
 4. Edita ese registro y muestra el `PUT → 200`. Para mostrar `DELETE → 204`, usa un cliente sin expedientes.

@@ -11,6 +11,7 @@ Mesa de Valor es un proyecto académico de casa de empeños. Un operador inicia 
 
 - [Abrir aplicación en Vercel](https://mesa-de-valor-yvnpretty.vercel.app/)
 - [Documentación técnica y demostración](mesa-de-valor/docs/documentacion.md)
-- [Código, instalación y pruebas](mesa-de-valor/README.md)
+- [Usuario de prueba y arranque local](mesa-de-valor/README.md#usuario-de-prueba-local)
+- [Modelo de datos](mesa-de-valor/docs/modelo-de-datos.md)
 
 **Demostración del CRUD:** registra un cliente desde React y observa `POST /api/clientes → 201` en la pestaña **Red** del navegador. Recarga la aplicación: `GET /api/clientes → 200` devuelve el mismo registro desde el almacenamiento privado.

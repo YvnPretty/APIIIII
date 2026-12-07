@@ -1,10 +1,28 @@
 # Mesa de Valor
 
-[Ficha académica](../README.md) · [Documentación técnica y demostración](docs/documentacion.md)
+[Ficha académica](../README.md) · [Documentación técnica y demostración](docs/documentacion.md) · [Modelo de datos](docs/modelo-de-datos.md)
 
 Proyecto de casa de empeños académico. Sesión de operador, CRUD de clientes y revisión de operaciones. **No inicia con datos precargados ni usa mocks**: React llama a Express vía HTTP y las altas quedan en el almacenamiento del backend: `data/mesa.json` en local o Vercel Blob privado en producción. El historial se calcula contando las operaciones registradas por cliente. El operador toma la decisión; no hay consultas de Buró, puntajes automáticos, pagos ni desembolsos.
 
-## Ejecutar en tu computadora
+## Usuario de prueba local
+
+Desde la raíz del repositorio:
+
+```sh
+cd mesa-de-valor
+npm ci
+npm run demo
+```
+
+Abre [http://127.0.0.1:3023](http://127.0.0.1:3023) y entra con:
+
+| Usuario | Contraseña |
+| --- | --- |
+| `operador-demo` | `MesaDemo-2026` |
+
+La cuenta es solo para la práctica en tu computadora. `npm run demo` compila React y sirve el frontend y la API en la misma dirección. Los registros se guardan en `data/demo.json`, un archivo local separado e ignorado por Git. La primera vez, la lista empieza vacía. Este usuario **no funciona** en Vercel ni tiene acceso a los datos de producción.
+
+## Ejecutar localmente con credenciales propias
 
 Requiere Node.js 22.12 o posterior. El servidor escucha solo en loopback.
 
