@@ -17,6 +17,24 @@ constexpr uint16_t BG=0x10E5, STRIP=0x1949, ACCENT=0x7FB9, GREY=0xAD7A, WHITE=0x
 constexpr uint32_t CADA_RESUMEN=10000, CADA_GALERIA=300000, CADA_PANTALLA=11000;
 constexpr uint32_t MAX_JPEG=65535;
 static uint8_t jpg[MAX_JPEG];
+static uint8_t jsonBytes[8192];
+
+class RespuestaAcotada : public Stream {
+  uint8_t* destino;
+  const size_t limite;
+public:
+  size_t usado=0;
+  RespuestaAcotada(uint8_t* buffer,size_t maximo):destino(buffer),limite(maximo){}
+  size_t write(uint8_t b) override { return write(&b,1); }
+  size_t write(const uint8_t* data,size_t n) override {
+    if(n>limite-usado) { setWriteError(); return 0; }
+    memcpy(destino+usado,data,n); usado+=n; return n;
+  }
+  int available() override { return 0; }
+  int read() override { return -1; }
+  int peek() override { return -1; }
+  void flush() override {}
+};
 
 class Pantalla : public lgfx::LGFX_Device {
   lgfx::Bus_Parallel8 bus;
@@ -74,19 +92,24 @@ bool abrir(HTTPClient& http, WiFiClientSecure& red, const String& ruta) {
   if (!listo() || !ruta.startsWith("/api/")) return false;
   red.setCACert(CERTIFICADOS);
   red.setHandshakeTimeout(8);
-  http.useHTTP10(true); // Evita interpretar el framing chunked como JSON/JPEG.
+  http.setReuse(false); // writeToStream admite cuerpos por tamaño, fragmentos o cierre.
   http.setConnectTimeout(4500); http.setTimeout(10000);
-  return http.begin(red,String(ORIGEN)+ruta);
+  if(!http.begin(red,String(ORIGEN)+ruta)) return false;
+  http.addHeader("Accept-Encoding","identity");
+  return true;
 }
 bool leerJson(const char* ruta,JsonDocument& doc) {
   WiFiClientSecure red; HTTPClient http;
   if (!abrir(http,red,ruta)) return false;
   const int st=http.GET(), n=http.getSize();
-  if (st!=HTTP_CODE_OK || n<2 || n>8192) {
+  if (st!=HTTP_CODE_OK || n>int(sizeof(jsonBytes))) {
     Serial.printf("%s HTTP %d, bytes %d\n",ruta,st,n); http.end(); return false;
   }
-  DeserializationError err=deserializeJson(doc,http.getStream(),DeserializationOption::NestingLimit(6));
+  RespuestaAcotada destino(jsonBytes,sizeof(jsonBytes));
+  const int escritos=http.writeToStream(&destino);
   http.end();
+  if(escritos<2 || size_t(escritos)!=destino.usado || (n>=0 && escritos!=n)) return false;
+  const auto err=deserializeJson(doc,reinterpret_cast<const char*>(jsonBytes),destino.usado,DeserializationOption::NestingLimit(6));
   if(err) Serial.printf("%s JSON: %s\n",ruta,err.c_str());
   return !err;
 }
@@ -138,12 +161,14 @@ bool pintarFoto() {
   WiFiClientSecure red; HTTPClient http;
   if(!abrir(http,red,f.ruta)) return false;
   const int st=http.GET(), n=http.getSize();
-  if(st!=200 || n<4 || n>MAX_JPEG) { Serial.printf("Foto HTTP %d %d\n",st,n); http.end(); return false; }
-  const size_t bytes=http.getStream().readBytes(jpg,n);
+  if(st!=200 || n>int(MAX_JPEG)) { Serial.printf("Foto HTTP %d %d\n",st,n); http.end(); return false; }
+  RespuestaAcotada destino(jpg,sizeof(jpg));
+  const int bytes=http.writeToStream(&destino);
   http.end();
-  if(bytes!=(size_t)n || jpg[0]!=0xff || jpg[1]!=0xd8 || jpg[n-2]!=0xff || jpg[n-1]!=0xd9) return false;
+  if(bytes<4 || size_t(bytes)!=destino.usado || (n>=0 && bytes!=n) ||
+     jpg[0]!=0xff || jpg[1]!=0xd8 || jpg[bytes-2]!=0xff || jpg[bytes-1]!=0xd9) return false;
   tft.fillScreen(BG); arriba("TECNM / ITMA II");
-  if(!tft.drawJpg(jpg,n,0,29)) return false;
+  if(!tft.drawJpg(jpg,bytes,0,29)) return false;
   escribir(10,215,recorta(f.titulo,39),WHITE);
   escribir(286,215,String(fotoActual+1)+"/"+String(numFotos),ACCENT);
   escribir(10,229,"Fototeca oficial del campus",GREY);
