@@ -1,8 +1,9 @@
 import express from 'express';
 import { galeria } from './galeria.js';
+import { reproducirMusica } from './musica.js';
 import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
-import { dirname } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const defaultFile = fileURLToPath(new URL('../data/productos.json', import.meta.url));
@@ -52,6 +53,7 @@ export function createApp(file = defaultFile, { traerFotos } = {}) {
     productos: productos.slice(-6).reverse().map(({ nombre, stock }) => ({ nombre, stock })),
   }));
   router.use('/galeria', galeria(traerFotos));
+  router.use(reproducirMusica(join(dirname(file),'pistas.json')));
   router.get('/productos', (_, res) => res.json(productos));
   router.get('/productos/:id', (req, res) => {
     const producto = productos.find(p => p.id === req.params.id);

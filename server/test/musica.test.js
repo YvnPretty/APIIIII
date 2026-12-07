@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import test from 'node:test';
+import { createApp } from '../src/app.js';
+
+test('CRUD de pistas, estado TFT y audio con rangos', async t => {
+  const dir=await mkdtemp(join(tmpdir(),'api-musica-'));
+  const servidor=createApp(join(dir,'productos.json')).listen(0,'127.0.0.1');
+  await new Promise(r=>servidor.once('listening',r));
+  t.after(async()=>{await new Promise(r=>servidor.close(r));await rm(dir,{recursive:true,force:true});});
+  const base='http://127.0.0.1:'+servidor.address().port+'/api';
+  const get=(p,opts)=>fetch(base+p,opts);
+  const json=async p=>(await get(p)).json();
+  const write=(p,method,body)=>get(p,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  assert.equal((await json('/pistas')).length,2);
+  const pista={titulo:'Prueba',artista:'Estudio',genero:'Ambient',audioUrl:'/api/audio/neon.wav'};
+  assert.equal((await write('/pistas','POST',{...pista,audioUrl:'javascript:alert(1)'})).status,400);
+  const res=await write('/pistas','POST',pista);
+  assert.equal(res.status,201);
+  const {id}=await res.json();
+  assert.equal((await json('/pistas/'+id)).titulo,'Prueba');
+  assert.equal((await write('/pistas/'+id,'PUT',{...pista,titulo:'Prueba editada'})).status,200);
+  assert.equal((await write('/reproduccion','PUT',{pistaId:id,estado:'reproduciendo'})).status,200);
+  assert.equal((await json('/reproduccion')).pista.titulo,'Prueba editada');
+  assert.equal((await write('/reproduccion','PUT',{pistaId:id,estado:'pausado'})).status,200);
+  assert.equal((await json('/reproduccion')).estado,'pausado');
+  const audio=await get('/audio/neon.wav',{headers:{Range:'bytes=0-43'}});
+  assert.equal(audio.status,206);
+  assert.equal(Buffer.from(await audio.arrayBuffer()).subarray(0,4).toString(),'RIFF');
+  assert.equal((await get('/pistas/'+id,{method:'DELETE'})).status,204);
+  assert.equal((await get('/pistas/'+id)).status,404);
+  assert.equal((await json('/reproduccion')).estado,'detenido');
+});

@@ -1,104 +1,120 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
-import { api, BASE } from './api.js';
-const VACIO = { nombre: '', categoria: '', precio: '', stock: '' };
-const moneda = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' });
+import { useEffect, useRef, useState } from 'react';
+import { BASE } from './api.js';
+
+const ORIGEN = BASE.replace(/\/api\/productos$/, '');
+const VACIO = { titulo:'', artista:'', genero:'', audioUrl:'' };
+const urlAudio = url => url.startsWith('/') ? ORIGEN + url : url;
+const fmt = segundos => Number.isFinite(segundos) ? Math.floor(segundos/60)+':'+String(Math.floor(segundos%60)).padStart(2,'0') : '0:00';
+
+async function api(ruta, method='GET', datos, signal) {
+  const r=await fetch(ORIGEN+'/api'+ruta,{method,signal,cache:'no-store',...(datos===undefined?{}:{headers:{'Content-Type':'application/json'},body:JSON.stringify(datos)})});
+  if(r.status===204)return null;
+  const j=await r.json();
+  if(!r.ok)throw Error(j.error||'No se pudo completar la operación');
+  return j;
+}
 
 export default function App() {
-  const [productos, setProductos] = useState([]);
+  const [pistas, setPistas] = useState([]);
   const [form, setForm] = useState(VACIO);
   const [editando, setEditando] = useState(null);
-  const [busqueda, setBusqueda] = useState('');
-  const [cargando, setCargando] = useState(true);
-  const [ocupado, setOcupado] = useState(false);
+  const [actual, setActual] = useState(null);
+  const [suena, setSuena] = useState(false);
+  const [progreso, setProgreso] = useState(0);
+  const [duracion, setDuracion] = useState(0);
+  const [buscar, setBuscar] = useState('');
   const [error, setError] = useState('');
   const [mensaje, setMensaje] = useState('');
-  const [ultimo, setUltimo] = useState('GET /api/productos');
-  const [confirmar, setConfirmar] = useState(null);
-  const [conectado, setConectado] = useState(false);
+  const [cargando, setCargando] = useState(true);
+  const [guardando, setGuardando] = useState(false);
+  const [tft, setTft] = useState('En espera');
+  const audio=useRef(null), activa=useRef(null), enCambio=useRef(false), cola=useRef(Promise.resolve());
+  const pista=pistas.find(x=>x.id===actual);
+  const visibles=pistas.filter(x=>[x.titulo,x.artista,x.genero].some(v=>v.toLowerCase().includes(buscar.trim().toLowerCase())));
 
-  // GET: sincroniza el estado de React con nuestra API.
-  const cargar = useCallback(async (signal) => {
-    setCargando(true); setError('');
-    try {
-      const datos = await api.listar(signal);
-      if (!signal?.aborted) { setProductos(datos); setConectado(true); }
-    } catch (e) {
-      if (!signal?.aborted) { setError(e.message); setConectado(false); }
-    } finally { if (!signal?.aborted) setCargando(false); }
-  }, []);
-  useEffect(() => {
-    const controller = new AbortController();
-    cargar(controller.signal);
-    return () => controller.abort();
-  }, [cargar]);
+  useEffect(()=>{
+    const control=new AbortController();
+    api('/pistas','GET',undefined,control.signal).then(setPistas).catch(e=>{
+      if(!control.signal.aborted)setError(e.message);
+    }).finally(()=>{if(!control.signal.aborted)setCargando(false);});
+    return ()=>control.abort();
+  },[]);
 
-  // Refresca cambios de otros clientes (incluida la terminal ESP8266).
-  // No interrumpe edición, confirmación ni mutaciones en curso.
-  useEffect(() => {
-    if (ocupado || cargando || editando || confirmar) return;
-    let controller = null;
-    const sincronizar = async () => {
-      if (controller || document.visibilityState !== 'visible') return;
-      const actual = new AbortController();
-      controller = actual;
-      try {
-        const datos = await api.listar(actual.signal);
-        if (!actual.signal.aborted) {
-          setProductos(datos);
-          setConectado(true);
-        }
-      } catch {
-        if (!actual.signal.aborted) setConectado(false);
-      } finally {
-        if (controller === actual) controller = null;
+  function sincronizar(pistaId,estado){
+    setTft('Sincronizando…');
+    cola.current=cola.current.then(()=>api('/reproduccion','PUT',{pistaId,estado}))
+      .then(()=>setTft('Estado disponible para la TFT'),()=>setTft('Sin conexión con la API'));
+  }
+  function iniciar(p){
+    if(!p)return;
+    setError('');
+    const a=audio.current;
+    if(activa.current!==p.id) {
+      enCambio.current=true;activa.current=p.id;setActual(p.id);
+      setProgreso(0);setDuracion(0);setSuena(false);
+      a.src=urlAudio(p.audioUrl);
+    }
+    a.play().catch(()=>{
+      if(activa.current===p.id && a.paused){
+        enCambio.current=false;
+        setError('No se pudo reproducir. Usa una URL directa a un audio, no una página de YouTube.');
+        sincronizar(p.id,'pausado');
       }
-    };
-    const timer = setInterval(sincronizar, 10000);
-    document.addEventListener('visibilitychange', sincronizar);
-    return () => {
-      clearInterval(timer);
-      document.removeEventListener('visibilitychange', sincronizar);
-      controller?.abort();
-    };
-  }, [ocupado, cargando, editando, confirmar]);
-
-  const filtrados = useMemo(() => productos.filter(p => (p.nombre + ' ' + p.categoria).toLowerCase().includes(busqueda.toLowerCase())), [productos, busqueda]);
-  const unidades = productos.reduce((total, p) => total + p.stock, 0);
-  const valor = productos.reduce((total, p) => total + p.stock * p.precio, 0);
-  const cambiar = ({ target: { name, value } }) => setForm(prev => ({ ...prev, [name]: value }));
-  const limpiar = () => { setForm(VACIO); setEditando(null); };
-  const editar = p => { setEditando(p.id); setForm({ nombre: p.nombre, categoria: p.categoria, precio: String(p.precio), stock: String(p.stock) }); setMensaje(''); setError(''); };
-
-  // POST y PUT: los cambios se hacen en el servidor, no solo en React.
-  const guardar = async e => {
-    e.preventDefault(); setOcupado(true); setError(''); setMensaje('');
-    try {
-      const datos = { ...form, precio: Number(form.precio), stock: Number(form.stock) };
-      const resultado = editando ? await api.actualizar(editando, datos) : await api.crear(datos);
-      setProductos(prev => editando ? prev.map(p => p.id === resultado.id ? resultado : p) : [...prev, resultado]);
-      setUltimo(editando ? 'PUT /api/productos/' + editando : 'POST /api/productos');
-      setMensaje(editando ? 'Producto actualizado.' : 'Producto registrado.'); setConectado(true); limpiar();
-    } catch (e) { setError(e.message); } finally { setOcupado(false); }
-  };
-  // DELETE: solo retiramos el producto de la interfaz si la API confirma el borrado.
-  const eliminar = async () => {
-    const id = confirmar.id; setOcupado(true); setError(''); setMensaje('');
-    try {
-      await api.eliminar(id); setProductos(prev => prev.filter(p => p.id !== id));
-      if (editando === id) limpiar();
-      setUltimo('DELETE /api/productos/' + id); setMensaje('Producto eliminado.'); setConectado(true); setConfirmar(null);
-    } catch (e) { setError(e.message); } finally { setOcupado(false); }
-  };
-  const bloqueado = ocupado || cargando;
-  return <main className="shell">
-    <header className="header"><div className="brand"><div className="logo">AP</div><div><b>API PROPIA</b><small>Laboratorio de desarrollo web</small></div></div><div className={'status ' + (conectado ? 'online' : '')}><span/> {cargando ? 'Conectando' : conectado ? 'API conectada' : 'API no disponible'}</div></header>
-    <section className="hero"><div><p className="eyebrow">FULL STACK / CRUD</p><h1>Gestión de inventario</h1><p>Registra y administra productos mediante tu propia API REST. Compatible con la terminal NEXUS ESP8266; sincronización automática cada 10 segundos fuera de la edición.</p></div><button className="secondary" disabled={bloqueado || !!confirmar} onClick={() => { setUltimo('GET /api/productos'); cargar(); }}>Actualizar datos</button></section>
-    <section className="stats"><article><span>Productos registrados</span><strong>{productos.length}</strong></article><article><span>Unidades en inventario</span><strong>{unidades}</strong></article><article><span>Valor total · MXN</span><strong>{moneda.format(valor)}</strong></article></section>
-    <div aria-live="polite">{error && <p className="notice error" role="alert">{error}</p>}{mensaje && <p className="notice success">{mensaje}</p>}</div>
-    <section className="workspace"><article className="panel"><p className="eyebrow">{editando ? '02 / PUT' : '01 / POST'}</p><h2>{editando ? 'Editar producto' : 'Nuevo producto'}</h2><form onSubmit={guardar}><fieldset disabled={bloqueado || !!confirmar}><label>Nombre<input name="nombre" value={form.nombre} onChange={cambiar} placeholder="Ej. Teclado mecánico" maxLength={100} required /></label><label>Categoría<input name="categoria" value={form.categoria} onChange={cambiar} placeholder="Ej. Electrónica" maxLength={60} required /></label><div className="two"><label>Precio (MXN)<input name="precio" type="number" min="0" step="0.01" required value={form.precio} onChange={cambiar} placeholder="0.00" /></label><label>Stock<input name="stock" type="number" min="0" step="1" required value={form.stock} onChange={cambiar} placeholder="0" /></label></div><button className="primary" type="submit">{ocupado ? 'Procesando…' : editando ? 'Guardar cambios' : 'Registrar producto'}</button>{editando && <button className="secondary" type="button" onClick={limpiar}>Cancelar edición</button>}</fieldset></form></article>
-    <article className="panel inventory"><div className="section-head"><div><p className="eyebrow">03 / GET · DELETE</p><h2>Productos</h2></div><label className="search">Buscar<input type="search" placeholder="Nombre o categoría" value={busqueda} onChange={e => setBusqueda(e.target.value)} /></label></div>
-    <div className="table-wrap"><table><thead><tr><th>Producto</th><th>Precio</th><th>Stock</th><th>Acciones</th></tr></thead><tbody>{filtrados.map(p => <tr key={p.id}><td><b>{p.nombre}</b><small>{p.categoria}</small></td><td>{moneda.format(p.precio)}</td><td><span className="stock">{p.stock}</span></td><td><div className="actions"><button disabled={bloqueado || !!confirmar} onClick={() => editar(p)}>Editar</button><button className="danger" disabled={bloqueado || !!confirmar} onClick={() => {setError('');setConfirmar(p);}}>Eliminar</button></div></td></tr>)}</tbody></table>{!filtrados.length && <p className="empty">{cargando ? 'Consultando API…' : busqueda ? 'No hay coincidencias.' : 'Aún no hay productos. Registra el primero.'}</p>}</div></article></section>
-    {confirmar && <section className="panel confirmation" aria-label="Confirmar eliminación"><div><h2>¿Eliminar {confirmar.nombre}?</h2><p>Esta operación elimina el registro del servidor de forma permanente.</p></div><div className="actions"><button disabled={ocupado} className="secondary" onClick={() => setConfirmar(null)}>Cancelar</button><button disabled={ocupado} className="danger solid" onClick={eliminar}>Confirmar eliminación</button></div></section>}
-    <footer><div><span>ÚLTIMA OPERACIÓN EXITOSA O CONSULTA SOLICITADA</span><code>{ultimo}</code></div><div className="actions"><a href={BASE} target="_blank" rel="noreferrer">Ver JSON de la API ↗</a><a href={BASE.replace(/\/api\/productos$/, "") + "/galeria-campus"}>Galería del campus ↗</a></div></footer>
+    });
+  }
+  function alternar(){
+    if(suena)audio.current.pause();
+    else iniciar(pista??pistas[0]);
+  }
+  function mover(delta){
+    if(!pistas.length)return;
+    const i=pistas.findIndex(p=>p.id===activa.current);
+    iniciar(i<0?pistas[0]:pistas[(i+delta+pistas.length)%pistas.length]);
+  }
+  function fin(){
+    if(pistas.length>1)mover(1);
+    else {setSuena(false);sincronizar(activa.current,'pausado');}
+  }
+  function nuevo(){setEditando(null);setForm(VACIO);}
+  function editar(p){setEditando(p.id);setForm({titulo:p.titulo,artista:p.artista,genero:p.genero,audioUrl:p.audioUrl});}
+  async function guardar(e){
+    e.preventDefault();setGuardando(true);setError('');setMensaje('');
+    const id=editando, anterior=pistas.find(p=>p.id===id);
+    try{
+      const p=await api(id?'/pistas/'+id:'/pistas',id?'PUT':'POST',form);
+      setPistas(prev=>id?prev.map(x=>x.id===p.id?p:x):[...prev,p]);
+      if(id===activa.current&&anterior?.audioUrl!==p.audioUrl){
+        enCambio.current=true;audio.current.pause();audio.current.src=urlAudio(p.audioUrl);setSuena(false);setProgreso(0);setDuracion(0);enCambio.current=false;sincronizar(id,'pausado');
+      }
+      setMensaje(id?'Pista actualizada.':'Pista agregada.');nuevo();
+    }catch(e){setError(e.message);}
+    finally{setGuardando(false);}
+  }
+  async function quitar(p){
+    if(!window.confirm('¿Quitar “'+p.titulo+'” de tu biblioteca?'))return;
+    setGuardando(true);setError('');setMensaje('');
+    try{
+      await api('/pistas/'+p.id,'DELETE');setPistas(prev=>prev.filter(x=>x.id!==p.id));
+      if(activa.current===p.id){
+        activa.current=null;setActual(null);audio.current.pause();audio.current.removeAttribute('src');audio.current.load();setSuena(false);setProgreso(0);setDuracion(0);sincronizar(null,'detenido');
+      }
+      if(editando===p.id)nuevo();setMensaje('Pista eliminada.');
+    }catch(e){setError(e.message);}finally{setGuardando(false);}
+  }
+  return <main className="marco">
+    <header className="mast"><div className="marca"><b>◉</b><span>API PROPIA <small>ESTUDIO SONORO</small></span></div><a href={ORIGEN+'/api/pistas'} target="_blank" rel="noreferrer">Ver API JSON ↗</a></header>
+    <section className="hero"><div><p className="sobre">AUDIO / CRUD / ESP32</p><h1>Tu biblioteca.<br/>Tu reproductor.</h1><p className="bajada">Organiza tus pistas y escúchalas desde el navegador. La TFT recibe solo el estado de reproducción.</p></div><div className={'vinilo'+(suena?' gira':'')} aria-hidden="true"><span>AP</span></div></section>
+    <section className="player" aria-label="Reproductor"><div className="info"><span className="sobre">{suena?'REPRODUCIENDO':'REPRODUCTOR'}</span><b>{pista?.titulo??'Elige una pista'}</b><small>{pista?.artista??'Tu biblioteca está lista'}</small></div><div className="playbox"><div className="keys"><button type="button" aria-label="Anterior" disabled={!pistas.length} onClick={()=>mover(-1)}>⏮</button><button className="play" type="button" onClick={alternar} disabled={!pistas.length}>{suena?'Pausar':'Reproducir'}</button><button type="button" aria-label="Siguiente" disabled={!pistas.length} onClick={()=>mover(1)}>⏭</button></div><label className="seek"><span>{fmt(progreso)}</span><input aria-label="Posición de reproducción" type="range" min="0" max={duracion||1} step=".05" value={Math.min(progreso,duracion||1)} disabled={!duracion} onChange={e=>{audio.current.currentTime=+e.target.value;setProgreso(+e.target.value);}}/><span>{fmt(duracion)}</span></label></div><div className="indicador"><span>TFT</span><small>{tft}</small></div></section>
+    <audio ref={audio} preload="metadata" onLoadedMetadata={e=>setDuracion(e.currentTarget.duration)} onTimeUpdate={e=>setProgreso(e.currentTarget.currentTime)} onPlaying={()=>{enCambio.current=false;setSuena(true);if(activa.current)sincronizar(activa.current,'reproduciendo');}} onPause={e=>{if(!enCambio.current&&!e.currentTarget.ended&&activa.current){setSuena(false);sincronizar(activa.current,'pausado');}}} onEnded={fin}/>
+    <div className="avisos" aria-live="polite">{error&&<p className="err" role="alert">{error}</p>}{mensaje&&<p>{mensaje}</p>}</div>
+    <div className="dos">
+      <section className="panel" aria-labelledby="t-bib"><div className="cabeza"><div><p className="sobre">01 / BIBLIOTECA</p><h2 id="t-bib">Tus pistas</h2></div><label className="busca"><span>Buscar</span><input value={buscar} onChange={e=>setBuscar(e.target.value)} placeholder="Título, artista o género"/></label></div>
+        <ol>{visibles.map(p=><li key={p.id} className={p.id===actual?'active':''}><button type="button" className="play-icon" aria-label={'Reproducir '+p.titulo} onClick={()=>iniciar(p)}>▶</button><div><b>{p.titulo}</b><small>{p.artista} · {p.genero}</small></div><div className="acciones"><button type="button" onClick={()=>editar(p)}>Editar</button><button type="button" className="del" disabled={guardando} onClick={()=>quitar(p)}>Eliminar</button></div></li>)}</ol>
+        {!visibles.length&&<p className="empty">{cargando?'Consultando API…':buscar?'No hay coincidencias.':'Todavía no hay pistas.'}</p>}</section>
+      <section className="panel" aria-labelledby="formtitle"><p className="sobre">02 / CATÁLOGO</p><h2 id="formtitle">{editando?'Editar pista':'Agregar pista'}</h2>
+        <form onSubmit={guardar}>{[['titulo','Título',90],['artista','Artista',72],['genero','Género',40],['audioUrl','URL del audio',768]].map(([key,label,max])=><label key={key}>{label}<input maxLength={max} autoComplete="off" required name={key} value={form[key]} placeholder={key==='audioUrl'?'https://…/audio.mp3':''} onChange={e=>setForm({...form,[key]:e.target.value})}/></label>)}<p className="hint">Usa un enlace directo a un audio que tengas permiso de reproducir.</p><button type="submit" className="play" disabled={guardando}>{guardando?'Guardando…':editando?'Guardar cambios':'Agregar a la biblioteca'}</button>{editando&&<button type="button" onClick={nuevo}>Cancelar</button>}</form></section>
+    </div>
+    <footer>React + Vite en el cliente · Node.js + Express en la API <a href={ORIGEN+'/api/reproduccion'} target="_blank" rel="noreferrer">Ver estado para ESP32 ↗</a></footer>
   </main>;
 }
+
