@@ -16,8 +16,9 @@ constexpr char ORIGEN[] = API_ORIGIN;
 constexpr uint16_t BG=0x10E5, STRIP=0x1949, ACCENT=0x7FB9, GREY=0xAD7A, WHITE=0xFFFF;
 constexpr uint32_t CADA_RESUMEN=10000, CADA_GALERIA=300000, CADA_PANTALLA=11000;
 constexpr uint32_t MAX_JPEG=65535;
-static uint8_t jpg[MAX_JPEG];
-static uint8_t jsonBytes[8192];
+// Las peticiones son secuenciales: JSON e imagen comparten el buffer.
+constexpr size_t MAX_JSON=8192;
+static uint8_t rxBuffer[MAX_JPEG];
 
 class RespuestaAcotada : public Stream {
   uint8_t* destino;
@@ -102,14 +103,14 @@ bool leerJson(const char* ruta,JsonDocument& doc) {
   WiFiClientSecure red; HTTPClient http;
   if (!abrir(http,red,ruta)) return false;
   const int st=http.GET(), n=http.getSize();
-  if (st!=HTTP_CODE_OK || n>int(sizeof(jsonBytes))) {
+  if (st!=HTTP_CODE_OK || n>int(MAX_JSON)) {
     Serial.printf("%s HTTP %d, bytes %d\n",ruta,st,n); http.end(); return false;
   }
-  RespuestaAcotada destino(jsonBytes,sizeof(jsonBytes));
+  RespuestaAcotada destino(rxBuffer,MAX_JSON);
   const int escritos=http.writeToStream(&destino);
   http.end();
   if(escritos<2 || size_t(escritos)!=destino.usado || (n>=0 && escritos!=n)) return false;
-  const auto err=deserializeJson(doc,reinterpret_cast<const char*>(jsonBytes),destino.usado,DeserializationOption::NestingLimit(6));
+  const auto err=deserializeJson(doc,reinterpret_cast<const char*>(rxBuffer),destino.usado,DeserializationOption::NestingLimit(6));
   if(err) Serial.printf("%s JSON: %s\n",ruta,err.c_str());
   return !err;
 }
@@ -162,13 +163,13 @@ bool pintarFoto() {
   if(!abrir(http,red,f.ruta)) return false;
   const int st=http.GET(), n=http.getSize();
   if(st!=200 || n>int(MAX_JPEG)) { Serial.printf("Foto HTTP %d %d\n",st,n); http.end(); return false; }
-  RespuestaAcotada destino(jpg,sizeof(jpg));
+  RespuestaAcotada destino(rxBuffer,sizeof(rxBuffer));
   const int bytes=http.writeToStream(&destino);
   http.end();
   if(bytes<4 || size_t(bytes)!=destino.usado || (n>=0 && bytes!=n) ||
-     jpg[0]!=0xff || jpg[1]!=0xd8 || jpg[bytes-2]!=0xff || jpg[bytes-1]!=0xd9) return false;
+     rxBuffer[0]!=0xff || rxBuffer[1]!=0xd8 || rxBuffer[bytes-2]!=0xff || rxBuffer[bytes-1]!=0xd9) return false;
   tft.fillScreen(BG); arriba("TECNM / ITMA II");
-  if(!tft.drawJpg(jpg,bytes,0,29)) return false;
+  if(!tft.drawJpg(rxBuffer,bytes,0,29)) return false;
   escribir(10,215,recorta(f.titulo,39),WHITE);
   escribir(286,215,String(fotoActual+1)+"/"+String(numFotos),ACCENT);
   escribir(10,229,"Fototeca oficial del campus",GREY);
