@@ -14,7 +14,16 @@ test('CRUD de pistas, estado TFT y audio con rangos', async t => {
   const get=(p,opts)=>fetch(base+p,opts);
   const json=async p=>(await get(p)).json();
   const write=(p,method,body)=>get(p,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-  assert.equal((await json('/pistas')).length,2);
+  assert.equal((await json('/pistas')).length,6);
+  const pruebaYT={titulo:'Video',artista:'Autor',genero:'Pop',audioUrl:'https://youtu.be/IKmPci5VXz0?t=5'};
+  const altaYT=await write('/pistas','POST',pruebaYT);
+  assert.equal(altaYT.status,201);
+  const video=await altaYT.json();
+  assert.equal(video.proveedor,'youtube');
+  assert.equal(video.videoId,'IKmPci5VXz0');
+  assert.equal(video.audioUrl,'https://www.youtube.com/watch?v=IKmPci5VXz0');
+  assert.equal((await write('/pistas','POST',{...pruebaYT,audioUrl:'https://youtube.com/playlist?list=123'})).status,400);
+  assert.equal((await get('/pistas/'+video.id,{method:'DELETE'})).status,204);
   const pista={titulo:'Prueba',artista:'Estudio',genero:'Ambient',audioUrl:'/api/audio/neon.wav'};
   assert.equal((await write('/pistas','POST',{...pista,audioUrl:'javascript:alert(1)'})).status,400);
   const res=await write('/pistas','POST',pista);

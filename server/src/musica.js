@@ -7,17 +7,42 @@ const demos = [
   { id: 'demo-neon', titulo: 'Neón lento', artista: 'Laboratorio sonoro', genero: 'Ambient', audioUrl: '/api/audio/neon.wav' },
   { id: 'demo-pulso', titulo: 'Pulso de medianoche', artista: 'Laboratorio sonoro', genero: 'Electrónica', audioUrl: '/api/audio/pulso.wav' },
 ];
+const reales = [
+  { id:'cc-carefree', titulo:'Carefree', artista:'Kevin MacLeod', genero:'Instrumental', proveedor:'audio',
+    audioUrl:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Carefree.mp3',
+    fuente:'https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400037',
+    licencia:'https://creativecommons.org/licenses/by/4.0/' },
+  { id:'cc-cipher', titulo:'Cipher', artista:'Kevin MacLeod', genero:'Electrónica', proveedor:'audio',
+    audioUrl:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Cipher2.mp3',
+    fuente:'https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100844',
+    licencia:'https://creativecommons.org/licenses/by/4.0/' },
+  { id:'yt-hasta-la-raiz', titulo:'Hasta la raíz', artista:'Natalia Lafourcade', genero:'Pop en español',
+    proveedor:'youtube', videoId:'IKmPci5VXz0', audioUrl:'https://www.youtube.com/watch?v=IKmPci5VXz0' },
+  { id:'yt-a-moment', titulo:'A Moment Apart', artista:'ODESZA', genero:'Electrónica',
+    proveedor:'youtube', videoId:'xarC5jAiO7w', audioUrl:'https://www.youtube.com/watch?v=xarC5jAiO7w' },
+];
 const audioRutas = new Set(demos.map(p => p.audioUrl));
 function validar(body) {
   const {titulo, artista, genero, audioUrl} = body ?? {};
   const bien = (x,max) => typeof x==='string' && x.trim().length>0 && x.trim().length<=max;
   if (!bien(titulo,90) || !bien(artista,72) || !bien(genero,40) || !bien(audioUrl,768)) return null;
-  const enl = audioUrl.trim();
-  if (!audioRutas.has(enl)) {
-    try { const u=new URL(enl);if(u.protocol!=='https:' || u.username || u.password) return null; }
-    catch { return null; }
-  }
-  return { titulo:titulo.trim(), artista:artista.trim(), genero:genero.trim(), audioUrl:enl };
+  const enl=audioUrl.trim();
+  const meta={titulo:titulo.trim(),artista:artista.trim(),genero:genero.trim()};
+  if(audioRutas.has(enl)) return {...meta,audioUrl:enl,proveedor:'audio'};
+  try {
+    const u=new URL(enl);
+    if(u.protocol!=='https:'||u.username||u.password)return null;
+    const host=u.hostname.toLowerCase();
+    if(['youtube.com','www.youtube.com','m.youtube.com','youtu.be','www.youtube-nocookie.com'].includes(host)) {
+      const id=host==='youtu.be'?u.pathname.split('/')[1]:
+        u.pathname==='/watch'?u.searchParams.get('v'):
+        /^\/(embed|shorts)\//.test(u.pathname)?u.pathname.split('/')[2]:null;
+      if(!id||!/^[-_A-Za-z0-9]{11}$/.test(id))return null;
+      return {...meta,audioUrl:'https://www.youtube.com/watch?v='+id,proveedor:'youtube',videoId:id};
+    }
+    if(/(^|\.)soundcloud\.com$/.test(host))return null;
+    return {...meta,audioUrl:enl,proveedor:'audio'};
+  }catch{return null;}
 }
 function wav(pulso = false) {
   const rate=22050, seconds=14, n=rate*seconds;
@@ -53,13 +78,20 @@ export function reproducirMusica(archivo) {
     const p=find(tocando.pistaId);
     return {...tocando,pista:p?{id:p.id,titulo:p.titulo,artista:p.artista,genero:p.genero}:null};
   };
+  const marca=archivo+'.reales-v1';
+  if(!existsSync(marca)){
+    const urls=new Set(pistas.map(p=>p.audioUrl));
+    const ids=new Set(pistas.map(p=>p.id));
+    guardar([...reales.filter(p=>!urls.has(p.audioUrl)&&!ids.has(p.id)),...pistas]);
+    writeFileSync(marca,'1');
+  }
   router.get('/pistas',(_q,r)=>r.json(pistas));
   router.get('/pistas/:id',(q,r)=>{
     const p=find(q.params.id);return p?r.json(p):r.status(404).json({error:'Pista no encontrada'});
   });
   router.post('/pistas',(q,r)=>{
     const data=validar(q.body);
-    if(!data)return r.status(400).json({error:'Completa título, artista, género y una URL HTTPS directa a un audio.'});
+    if(!data)return r.status(400).json({error:'Completa título, artista, género y un enlace a YouTube o a un audio directo HTTPS.'});
     if(pistas.length>=250)return r.status(409).json({error:'El catálogo admite hasta 250 pistas.'});
     const pista={id:randomUUID(),...data};
     guardar([...pistas,pista]);r.location('/api/pistas/'+pista.id).status(201).json(pista);
@@ -68,7 +100,7 @@ export function reproducirMusica(archivo) {
     const p=find(q.params.id),data=validar(q.body);
     if(!p)return r.status(404).json({error:'Pista no encontrada'});
     if(!data)return r.status(400).json({error:'Datos de la pista inválidos.'});
-    const pista={id:p.id,...data};guardar(pistas.map(x=>x.id===p.id?pista:x));r.json(pista);
+    const pista={id:p.id,...data,...(p.audioUrl===data.audioUrl&&p.licencia?{licencia:p.licencia,fuente:p.fuente}:{} )};guardar(pistas.map(x=>x.id===p.id?pista:x));r.json(pista);
   });
   router.delete('/pistas/:id',(q,r)=>{
     if(!find(q.params.id))return r.status(404).json({error:'Pista no encontrada'});
