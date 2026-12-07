@@ -73,6 +73,6 @@ El almacén local sigue disponible para desarrollo.
 
 - `src/componentes/`: una vista o sección por archivo.
 - `src/useMesa.js`: `useState` y `useEffect` para sesión, registros y avisos.
-- `src/api.js`: `fetch`, promesas y `async/await` para consumir la API.
+- `src/api.js`: `fetch`, promesas y promesas (`.then()` y `.catch()`) para consumir la API.
 - `api/mesa.php`: entrada de la API. `server/` separa sesión, clientes, operaciones y persistencia.
 - `npm test` verifica la API y comprueba que ningún archivo de código escrito a mano supere 100 líneas.
