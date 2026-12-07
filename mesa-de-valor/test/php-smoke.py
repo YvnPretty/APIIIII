@@ -17,7 +17,7 @@ def call(path,method='GET',obj=None):
         return e.code,json.loads(e.read())
 for i in range(30):
     try:
-        assert call('/api/salud')==(200,{'estado':'ok','backend':'PHP'});break
+        assert call('/api/salud')==(200,{'estado':'ok','backend':'PHP','almacen':'local'});break
     except urllib.error.URLError:
         time.sleep(.1)
 else: raise RuntimeError('No arrancó PHP')

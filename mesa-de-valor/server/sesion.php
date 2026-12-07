@@ -36,9 +36,7 @@ function revisarSesion(string $path, string $method): array {
         $db['sesiones']=$s;
         persistir($db,$tag);
         cookie($t,intdiv($exp,1000));
-        $respuesta=['usuario'=>$usuario];
-        if(enNube())$respuesta['tokenSesion']=$t;
-        responder(200,$respuesta);
+        responder(200,['usuario'=>$usuario,'tokenSesion'=>$t]);
     }
     if (!preg_match('/^([0-9]{13})-[0-9a-f]{48}\.[A-Za-z0-9_-]{43}$/D',$prev,$m)||((int)$m[1])<=$ahora) errorApi(401,'Inicia sesión para continuar.');
     [$data,$mac]=explode('.',$prev);
